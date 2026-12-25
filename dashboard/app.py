@@ -1,3 +1,4 @@
+import altair as alt
 import duckdb
 import pandas as pd
 import streamlit as st
@@ -58,10 +59,31 @@ st.divider()
 left, right = st.columns(2)
 with left:
     st.subheader("Lost Revenue by Root Cause")
-    st.bar_chart(root_cause_df.set_index("root_cause")["est_lost_revenue"])
+    rc_chart = (
+        alt.Chart(root_cause_df)
+        .mark_bar()
+        .encode(
+            x=alt.X("root_cause:N", sort="-y", title=None, axis=alt.Axis(labelAngle=-20, labelLimit=200)),
+            y=alt.Y("est_lost_revenue:Q", title="Est. Lost Revenue ($)"),
+            tooltip=["root_cause", "stockout_sku_days", alt.Tooltip("est_lost_revenue:Q", format="$,.2f")],
+        )
+        .properties(height=320)
+    )
+    st.altair_chart(rc_chart, use_container_width=True)
+
 with right:
     st.subheader("Supplier OTIF (%)")
-    st.bar_chart(suppliers_df.set_index("supplier_name")["otif_pct"])
+    otif_chart = (
+        alt.Chart(suppliers_df)
+        .mark_bar()
+        .encode(
+            x=alt.X("supplier_name:N", sort="y", title=None, axis=alt.Axis(labelAngle=-20, labelLimit=200)),
+            y=alt.Y("otif_pct:Q", title="OTIF (%)", scale=alt.Scale(domain=[0, 100])),
+            tooltip=["supplier_name", "total_pos", "otif_pct", "avg_delay_days"],
+        )
+        .properties(height=320)
+    )
+    st.altair_chart(otif_chart, use_container_width=True)
 
 st.subheader("Supplier Reliability Table")
 st.dataframe(suppliers_df, use_container_width=True, hide_index=True)
