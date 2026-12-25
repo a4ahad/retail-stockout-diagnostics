@@ -13,8 +13,11 @@ st.title("Retail Supply Chain & Stockout Diagnostics")
 st.caption("Root-cause attribution, supplier OTIF reliability, and 95% service-level ROP recommendations.")
 
 if not DB_PATH.exists() or not ROP_CSV.exists():
-    st.error("Missing processed data. Run `src/generate_data.py`, `src/run_pipeline.py`, and `src/optimize_rop.py` first.")
-    st.stop()
+    import subprocess, sys
+    with st.spinner("First-time setup: generating dataset and running DuckDB pipeline..."):
+        subprocess.run([sys.executable, "src/generate_data.py"], check=True)
+        subprocess.run([sys.executable, "src/run_pipeline.py"], check=True)
+        subprocess.run([sys.executable, "src/optimize_rop.py"], check=True)
 
 @st.cache_data
 def load_data():
