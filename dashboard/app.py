@@ -48,7 +48,8 @@ filtered_rop = rop_df[rop_df["abc_tier"].isin(tier_filter) & rop_df["store_id"].
 
 # Top KPI row
 col1, col2, col3, col4 = st.columns(4)
-col1.metric("Est. Lost Revenue", f"${filtered_rop['est_lost_revenue'].sum():,.0f}")
+rev = filtered_rop['est_lost_revenue'].sum()
+col1.metric("Est. Lost Revenue", f"${rev/1e6:.2f}M" if rev >= 1e6 else f"${rev:,.0f}")
 col2.metric("Total Stockout SKU-Days", f"{int(filtered_rop['stockout_days'].sum()):,}")
 col3.metric("Store-SKU Pairs", f"{len(filtered_rop):,}")
 col4.metric("Avg. Supplier OTIF", f"{suppliers_df['otif_pct'].mean():.1f}%")
