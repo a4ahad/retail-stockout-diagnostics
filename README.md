@@ -5,23 +5,32 @@
 
 **Tech Stack:** Python 3.12 · DuckDB · Pandas · Altair · Streamlit · Pytest · GitHub Actions
 
-An end-to-end retail supply chain analytics pipeline that diagnoses stockout root causes, scores supplier OTIF reliability, and computes 95% cycle service-level Reorder Point (ROP) and safety-stock recommendations.
+An end-to-end retail supply chain analytics pipeline built around a practical analytics workflow—**gather data, clean & quarantine, ask questions, uncover insights, optimize, and ship**—to diagnose stockout root causes, score supplier OTIF reliability, and calculate 95% cycle service-level Reorder Points (ROP) and safety stock.
 
-👉 **Live Dashboard:** [retail-stockout-diagnostics.streamlit.app](https://retail-stockout-diagnostics-gnagwvtngbjuwcbi6bd9ut.streamlit.app/)
+👉 **Live Dashboard:** [retail-stockout-diagnostics-gnagwvtngbjuwcbi6bd9ut.streamlit.app](https://retail-stockout-diagnostics-gnagwvtngbjuwcbi6bd9ut.streamlit.app/)
 
-## Key Findings
-* **$1.52M** estimated lost revenue across **7,734** stockout SKU-days (`150` store-SKU pairs).
-* **Under-Set Reorder Points (ROP)** are the primary driver of lost revenue (~$1.0M+), ahead of supplier delays/short-ships and demand spikes.
-* **Supplier OTIF averages 77.5%** across vendors, with **NorthStar Imports** flagging at **50.0% OTIF** (`0.82` avg. delay days across `288` POs).
+![Dashboard Charts Preview](docs/dashboard_preview.png)
+
+## Core Questions & Key Findings
+* **How much revenue is leaking to stockouts?** **$1.52M** estimated lost revenue across **7,734** stockout SKU-days (`150` store-SKU pairs).
+* **What is the primary root cause?** **Under-Set Reorder Points (ROP)** drive the largest share of lost revenue (~$1.0M+), ahead of supplier delays/short-ships and demand spikes/promo lifts.
+* **Which suppliers create replenishment risk?** **Supplier OTIF averages 77.5%** across vendors, with **NorthStar Imports** flagging at **50.0% OTIF** (`0.82` avg. delay days across `288` POs).
+
+## End-to-End Workflow
+1. **Gather Data (`src/generate_data.py`):** Generates deterministically seeded daily inventory (`54,775` rows) and PO logs (`9,712` rows) with injected dirty records.
+2. **Clean & Quarantine (`src/run_pipeline.py`):** Loads DuckDB staging tables, routes nulls, duplicates, and invalid dates into quarantine tables, and exposes clean analytical views.
+3. **Test & Guardrail (`src/tests/test_data_quality.py` + CI):** Runs automated `pytest` data quality checks on every push via GitHub Actions.
+4. **Optimize (`src/optimize_rop.py`):** Applies ABC tiering and computes 95% service-level safety stock and ROP recalibrations.
+5. **Explore & Act (`dashboard/app.py`):** Interactive Streamlit dashboard with sidebar `ABC Tier` and `Store` pill filters, bordered KPI cards with deltas/tooltips, and Altair diagnostics charts (configured with `labelOverlap=False`, categorical root-cause colors, and a red-yellow-green OTIF scale).
 
 ## Business Recommendations
-* **Prioritize Tier-A ROP Recalibration:** Update reorder points on the highest-loss Tier-A store-SKU pairs first using the generated `rop_recommendations.csv` schedule.
-* **Vendor Scorecard Review:** Place **NorthStar Imports** on a corrective review focused on late/short-shipped POs, and shift critical replenishment buffers where feasible.
-* **Automated Monitoring:** Schedule the DuckDB pipeline and `pytest` checks to flag OTIF drops and stale ROP settings before stockouts compound.
+* **Prioritize Tier-A ROP Recalibration:** Recalculate reorder points on high-loss Tier-A store-SKU pairs first using the optimizer output.
+* **Vendor Scorecard Review:** Put **NorthStar Imports** on corrective review for late/short-shipped POs and reassess buffer coverage for exposed SKUs.
+* **Continuous Monitoring:** Keep the DuckDB + `pytest` pipeline scheduled so OTIF drops and stale ROPs surface before stockouts compound.
 
 ## Data Quality & Methodology
-* **Synthetic & Reproducible:** Built on a deterministically seeded synthetic retail dataset (`54,775` daily inventory rows, `9,712` purchase orders) with intentionally injected dirty records.
-* **Quarantine & Testing:** Invalid dates, nulls, and duplicate records are isolated into DuckDB quarantine tables before reaching analytical views, with automated `pytest` assertions running in GitHub Actions CI on every push.
+* **Reproducible Synthetic Data:** Uses deterministic seeding so anyone can reproduce the database, quarantine logs, and ROP table from scratch.
+* **Cloud First-Boot Fallback:** Because processed artifacts under `data/processed/` are excluded from Git, `dashboard/app.py` automatically runs the generator, DuckDB pipeline, and ROP optimizer if missing on first cloud boot.
 
 ## Architecture
 ```text
@@ -31,7 +40,7 @@ src/optimize_rop.py             # ABC tiering + 95% service-level safety stock &
 src/tests/test_data_quality.py  # Automated pytest data quality assertions
 dashboard/app.py                # Interactive Streamlit + Altair diagnostics dashboard
 .github/workflows/ci.yml        # GitHub Actions CI running pipeline + optimizer + pytest on push
-docs/                           # Data quality log & executive brief
+docs/                           # Data quality log, executive brief, and dashboard screenshots
 ```
 
 ## Quickstart
@@ -41,7 +50,7 @@ python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt pytest
 
-# 2. Run pipeline, ROP optimizer, and tests
+# 2. Gather, clean, optimize, and verify
 python3 src/generate_data.py
 python3 src/run_pipeline.py
 python3 src/optimize_rop.py
