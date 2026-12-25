@@ -52,10 +52,42 @@ filtered_rop = rop_df[rop_df["abc_tier"].isin(tier_filter) & rop_df["store_id"].
 # Top KPI row
 col1, col2, col3, col4 = st.columns(4)
 rev = filtered_rop['est_lost_revenue'].sum()
-col1.metric("Est. Lost Revenue", f"${rev/1e6:.2f}M" if rev >= 1e6 else f"${rev:,.0f}")
-col2.metric("Total Stockout SKU-Days", f"{int(filtered_rop['stockout_days'].sum()):,}")
-col3.metric("Store-SKU Pairs", f"{len(filtered_rop):,}")
-col4.metric("Avg. Supplier OTIF", f"{suppliers_df['otif_pct'].mean():.1f}%")
+stockout_days = int(filtered_rop['stockout_days'].sum())
+pair_count = len(filtered_rop)
+avg_otif = float(suppliers_df['otif_pct'].mean())
+
+col1.metric(
+    "Est. Lost Revenue",
+    f"${rev/1e6:.2f}M" if rev >= 1e6 else f"${rev:,.0f}",
+    delta="Primary: Under-set ROP",
+    delta_color="inverse",
+    border=True,
+    help="Estimated revenue lost during zero-inventory days across the filtered store-SKU pairs.",
+)
+col2.metric(
+    "Total Stockout SKU-Days",
+    f"{stockout_days:,}",
+    delta=f"{stockout_days / max(pair_count, 1):.1f} days / pair avg",
+    delta_color="off",
+    border=True,
+    help="Cumulative days where on-hand inventory hit zero in the current filter.",
+)
+col3.metric(
+    "Store-SKU Pairs",
+    f"{pair_count:,}",
+    delta="ABC Tiered · 95% CSL",
+    delta_color="off",
+    border=True,
+    help="Active store-SKU combinations evaluated by the ROP optimizer.",
+)
+col4.metric(
+    "Avg. Supplier OTIF",
+    f"{avg_otif:.1f}%",
+    delta=f"{avg_otif - 95.0:+.1f} pts vs 95% target",
+    delta_color="normal",
+    border=True,
+    help="On-Time In-Full delivery rate across supplier purchase orders.",
+)
 
 st.divider()
 
