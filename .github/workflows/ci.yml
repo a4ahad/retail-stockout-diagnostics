@@ -1,0 +1,21 @@
+name: Data Quality CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install duckdb pandas pytest
+      - run: python3 src/generate_data.py
+      - run: python3 src/run_pipeline.py
+      - run: python3 src/optimize_rop.py
+      - run: pytest -v
