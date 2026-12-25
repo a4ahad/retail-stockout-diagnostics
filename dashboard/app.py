@@ -42,12 +42,36 @@ root_cause_df, suppliers_df, rop_df = load_data()
 
 # Sidebar filters
 st.sidebar.header("Filters")
-tier_filter = st.sidebar.multiselect("ABC Tier", ["A", "B", "C"], default=["A", "B", "C"])
-store_filter = st.sidebar.multiselect(
-    "Store", sorted(rop_df["store_id"].unique()), default=sorted(rop_df["store_id"].unique())
+abc_options = ["A", "B", "C"]
+store_options = sorted(rop_df["store_id"].unique().tolist())
+
+if "tier_filter" not in st.session_state:
+    st.session_state.tier_filter = abc_options.copy()
+if "store_filter" not in st.session_state:
+    st.session_state.store_filter = store_options.copy()
+
+if st.sidebar.button("Reset filters", use_container_width=True):
+    st.session_state.tier_filter = abc_options.copy()
+    st.session_state.store_filter = store_options.copy()
+    st.rerun()
+
+tier_filter = st.sidebar.pills(
+    "ABC Tier",
+    options=abc_options,
+    selection_mode="multi",
+    key="tier_filter",
+)
+store_filter = st.sidebar.pills(
+    "Store",
+    options=store_options,
+    selection_mode="multi",
+    key="store_filter",
 )
 
-filtered_rop = rop_df[rop_df["abc_tier"].isin(tier_filter) & rop_df["store_id"].isin(store_filter)]
+filtered_rop = rop_df[
+    rop_df["abc_tier"].isin(tier_filter or abc_options)
+    & rop_df["store_id"].isin(store_filter or store_options)
+]
 
 # Top KPI row
 col1, col2, col3, col4 = st.columns(4)
