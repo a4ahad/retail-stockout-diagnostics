@@ -67,7 +67,7 @@ with left:
         alt.Chart(root_cause_df)
         .mark_bar()
         .encode(
-            x=alt.X("root_cause:N", sort="-y", title=None, axis=alt.Axis(labelAngle=-20, labelLimit=200)),
+            x=alt.X("root_cause:N", sort="-y", title=None, axis=alt.Axis(labelAngle=-15, labelLimit=220, labelOverlap=False)),
             y=alt.Y("est_lost_revenue:Q", title="Est. Lost Revenue ($)"),
             tooltip=["root_cause", "stockout_sku_days", alt.Tooltip("est_lost_revenue:Q", format="$,.2f")],
         )
@@ -81,7 +81,7 @@ with right:
         alt.Chart(suppliers_df)
         .mark_bar()
         .encode(
-            x=alt.X("supplier_name:N", sort="y", title=None, axis=alt.Axis(labelAngle=-20, labelLimit=200)),
+            x=alt.X("supplier_name:N", sort="y", title=None, axis=alt.Axis(labelAngle=-15, labelLimit=220, labelOverlap=False)),
             y=alt.Y("otif_pct:Q", title="OTIF (%)", scale=alt.Scale(domain=[0, 100])),
             tooltip=["supplier_name", "total_pos", "otif_pct", "avg_delay_days"],
         )
