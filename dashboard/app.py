@@ -65,10 +65,11 @@ with left:
     st.subheader("Lost Revenue by Root Cause")
     rc_chart = (
         alt.Chart(root_cause_df)
-        .mark_bar()
+        .mark_bar(cornerRadiusTopLeft=4, cornerRadiusTopRight=4)
         .encode(
             x=alt.X("root_cause:N", sort="-y", title=None, axis=alt.Axis(labelAngle=-15, labelLimit=220, labelOverlap=False)),
             y=alt.Y("est_lost_revenue:Q", title="Est. Lost Revenue ($)"),
+            color=alt.Color("root_cause:N", legend=None, scale=alt.Scale(scheme="tableau10")),
             tooltip=["root_cause", "stockout_sku_days", alt.Tooltip("est_lost_revenue:Q", format="$,.2f")],
         )
         .properties(height=320)
@@ -79,10 +80,11 @@ with right:
     st.subheader("Supplier OTIF (%)")
     otif_chart = (
         alt.Chart(suppliers_df)
-        .mark_bar()
+        .mark_bar(cornerRadiusTopLeft=4, cornerRadiusTopRight=4)
         .encode(
             x=alt.X("supplier_name:N", sort="y", title=None, axis=alt.Axis(labelAngle=-15, labelLimit=220, labelOverlap=False)),
             y=alt.Y("otif_pct:Q", title="OTIF (%)", scale=alt.Scale(domain=[0, 100])),
+            color=alt.Color("otif_pct:Q", legend=None, scale=alt.Scale(domain=[40, 100], scheme="redyellowgreen")),
             tooltip=["supplier_name", "total_pos", "otif_pct", "avg_delay_days"],
         )
         .properties(height=320)
